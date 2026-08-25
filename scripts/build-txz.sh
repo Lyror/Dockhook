@@ -6,13 +6,12 @@
 set -euo pipefail
 
 VERSION="${1:-$(date +%Y.%m.%d)}"
-NODE_VERSION="22.14.0"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PKG="$ROOT/build/pkg"
 OUT="$ROOT/build/dockhook-$VERSION-x86_64-1.txz"
 
 rm -rf "$PKG"
-mkdir -p "$PKG/usr/local/dockhook/bin"
+mkdir -p "$PKG/usr/local/dockhook"
 mkdir -p "$PKG/usr/local/emhttp/plugins/dockhook"
 mkdir -p "$PKG/etc/rc.d"
 
@@ -20,17 +19,6 @@ echo "==> Building the application bundle"
 cd "$ROOT"
 npm run build
 cp dist/dockhook.mjs "$PKG/usr/local/dockhook/"
-
-echo "==> Fetching the node $NODE_VERSION runtime"
-NODE_TARBALL="$ROOT/build/node-v$NODE_VERSION-linux-x64.tar.xz"
-if [ ! -f "$NODE_TARBALL" ]; then
-  curl -fsSL -o "$NODE_TARBALL" \
-    "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz"
-fi
-tar -xJf "$NODE_TARBALL" -C "$ROOT/build"
-cp "$ROOT/build/node-v$NODE_VERSION-linux-x64/bin/node" \
-   "$PKG/usr/local/dockhook/bin/node"
-chmod 755 "$PKG/usr/local/dockhook/bin/node"
 
 echo "==> Adding the rc script and web files"
 cp "$ROOT/package/rc.dockhook" "$PKG/etc/rc.d/rc.dockhook"

@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "dockhook">
 <!ENTITY author    "Lyror">
-<!ENTITY version   "0.2.0">
+<!ENTITY version   "0.2.1">
 <!ENTITY launch    "Settings/Dockhook">
 <!ENTITY gitURL    "https://github.com/Lyror/Dockhook">
 <!ENTITY pluginURL "&gitURL;/raw/main/&name;.plg">
@@ -16,6 +16,11 @@
 
 <CHANGES>
 ###&version;
+- No longer ships its own node binary - the package now uses the node runtime that comes
+  with Unraid (or with the Unraid Connect plugin). This shrinks the download from ~20 MB
+  to well under 1 MB.
+
+###0.2.0
 - Nicer plugin icon in Settings.
 
 ###0.1.0
@@ -32,6 +37,15 @@ fi
 source /etc/unraid-version
 if [ "$(printf '%s\n6.12.15\n' "$version" | sort -V | head -n1)" != "6.12.15" ]; then
   echo "**** This plugin requires Unraid 6.12.15 or newer (found $version) ****"
+  exit 1
+fi
+# The service runs on the node runtime that ships with the OS. On releases that
+# do not carry one, it arrives with the Unraid Connect plugin.
+NODE=/usr/local/bin/node
+[ -x "$NODE" ] || NODE=$(command -v node 2>/dev/null)
+if [ -z "$NODE" ]; then
+  echo "**** This plugin requires node, which was not found on this system ****"
+  echo "**** Install the Unraid Connect plugin (it ships node), then try again ****"
   exit 1
 fi
 mkdir -p &boot;

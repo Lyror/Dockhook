@@ -3,7 +3,6 @@
 
 NAME="dockhook"
 BASE="/usr/local/$NAME"
-NODE="$BASE/bin/node"
 APP="$BASE/dockhook.mjs"
 PIDFILE="/var/run/$NAME.pid"
 LOGFILE="/var/log/$NAME.log"
@@ -11,6 +10,30 @@ STARTUP_LOG="/var/log/dockhook.startup.log"
 CONFIG_DIR="/boot/config/plugins/$NAME"
 CONFIG="$CONFIG_DIR/$NAME.cfg"
 TARGETS="$CONFIG_DIR/targets.cfg"
+
+# Locates the node runtime. Unraid ships node at /usr/local/bin/node (on older
+# releases it arrives with the Unraid Connect plugin), but rc scripts run with a
+# thin PATH at boot, so check that path before falling back to PATH lookup.
+find_node() {
+  if [ -x /usr/local/bin/node ]; then
+    NODE=/usr/local/bin/node
+  else
+    NODE=$(command -v node 2>/dev/null)
+  fi
+  if [ -z "$NODE" ]; then
+    echo "$NAME: no node runtime found."
+    echo "$NAME: install the Unraid Connect plugin (it ships node), or place a node binary in /usr/local/bin."
+    return 1
+  fi
+  MAJOR=$("$NODE" -p 'process.versions.node.split(".")[0]' 2>/dev/null)
+  case "$MAJOR" in
+    ''|*[!0-9]*) echo "$NAME: $NODE is not a usable node runtime."; return 1 ;;
+  esac
+  if [ "$MAJOR" -lt 20 ]; then
+    echo "$NAME: node 20 or newer is required (found $("$NODE" --version) at $NODE)."
+    return 1
+  fi
+}
 
 is_running() {
   [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null
@@ -49,6 +72,7 @@ start() {
     echo "$NAME is already running (pid $(cat "$PIDFILE"))"
     return 0
   fi
+  find_node || return 1
   seed_config
   echo "Starting $NAME..."
   nohup "$NODE" "$APP" >>"$STARTUP_LOG" 2>&1 &

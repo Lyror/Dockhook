@@ -16,6 +16,9 @@ container, restart it, or run a User Script once a new image has been pushed.
 
 ## Install
 
+Requires Unraid 6.12.15 or newer and a node runtime on the host. Unraid ships one at
+`/usr/local/bin/node`; on releases that do not, it comes with the Unraid Connect plugin.
+
 1. In Unraid: Plugins → Install Plugin → paste
    `https://github.com/Lyror/Dockhook/raw/main/dockhook.plg`
 2. Configure targets under Settings → Dockhook

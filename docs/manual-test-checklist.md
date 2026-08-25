@@ -7,6 +7,9 @@ Work through it before tagging a release.
 
 - [ ] Installing the `.plg` succeeds on Unraid 6.12.15+ and on 7.x
 - [ ] Installing on an unsupported version aborts with a clear message
+- [ ] Installing without a node runtime aborts pointing at Unraid Connect
+- [ ] `rc.dockhook start` without a node runtime fails with the same message
+- [ ] The service starts against the host node (`/usr/local/bin/node`) and `.txz` carries no node binary
 - [ ] A random token is generated on first install and shown on the settings page
 - [ ] `/etc/rc.d/rc.dockhook status` reports the service as running
 - [ ] `curl http://<server>:8377/health` answers 200

@@ -11,7 +11,7 @@ npx vitest run src/config.test.ts # a single test file
 npx vitest run -t "rejects a missing token"  # a single test by name
 npm run typecheck                 # tsc --noEmit (tsconfig has noEmit + strict + noUncheckedIndexedAccess)
 npm run build                     # esbuild bundle → dist/dockhook.mjs
-./scripts/build-txz.sh <version>  # full Slackware package (runs npm run build, downloads node)
+./scripts/build-txz.sh <version>  # full Slackware package (runs npm run build)
 ```
 
 There is no linter or formatter configured. `npm test` and `npm run typecheck` are the whole
@@ -30,9 +30,11 @@ and configuration, `docs/gitlab-ci.md` for the HTTP contract.
 Two separate runtimes ship in one package, and they do not talk to each other directly —
 only through config files on the flash drive and `/etc/rc.d/rc.dockhook`:
 
-- **`src/` — the TypeScript service.** Bundled to a single `.mjs`, run by a Node binary
-  vendored into the package. Reads config at startup only; a config change means a service
-  restart.
+- **`src/` — the TypeScript service.** Bundled to a single `.mjs`, run by the host's own
+  node (`/usr/local/bin/node`, shipped with Unraid or with the Unraid Connect plugin) —
+  the package deliberately vendors no runtime; `find_node()` in `rc.dockhook` locates it
+  and refuses to start below node 20, and `dockhook.plg` refuses to install without it.
+  Reads config at startup only; a config change means a service restart.
 - **`package/emhttp/` — the Unraid settings page** (PHP + jQuery, `dockhook.page`).
   Writes the config files and drives the rc script via `include/status.php` and
   `include/targets.php`.
