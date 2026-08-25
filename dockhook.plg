@@ -7,7 +7,7 @@
 <!ENTITY gitURL    "https://github.com/Lyror/Dockhook">
 <!ENTITY pluginURL "&gitURL;/raw/main/&name;.plg">
 <!ENTITY txzURL    "&gitURL;/releases/download/v&version;/&name;-&version;-x86_64-1.txz">
-<!ENTITY md5       "fe4e5fd9e08ddc1ce0827c7949495935">
+<!ENTITY md5       "fdb0ac2d4af3cdf448e44b048a12f41c">
 <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
 <!ENTITY boot      "/boot/config/plugins/&name;">
 ]>
